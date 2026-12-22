@@ -1,0 +1,5 @@
+builtin_interfaces/Time stamp
+string robot_id
+float32 battery_voltage
+float32 motor_temp_c
+float32 linear_speed

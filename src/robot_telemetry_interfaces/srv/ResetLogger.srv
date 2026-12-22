@@ -1,0 +1,4 @@
+bool clear_csv
+---
+bool succes
+string message
