@@ -1,28 +1,28 @@
-import rclpy 
+import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped
-from std_msgs.msg import String 
+from std_msgs.msg import String
 
 
 class PickPlaceClientNode(Node):
     def __init__(self):
-        super().__init__('pick_place_clint_node')
+        super().__init__('pick_place_client_node')
         self.pose_pub = self.create_publisher(PoseStamped, '/arm/target_pose', 10)
         self.state_pub = self.create_publisher(String, '/arm/task_state', 10)
 
         self.tasks = [
-                ('APPROACH_PICK', 0.35, 0.0, 0.35),
-                ('PICK', 0.35, 0.0, 0.15),
-                ('LIFT', 0.35, 0.0, 0.40),
-                ('APPROACH_PLACE', 0.0, 0.35, 0.35),
-                ('PLACE', 0.0, 0.35, 0.15),
-                ('RETREAT', 0.0, 0.35, 0.40),
+            ('APPROACH_PICK', 0.35, 0.0, 0.35),
+            ('PICK', 0.35, 0.0, 0.15),
+            ('LIFT', 0.35, 0.0, 0.40),
+            ('APPROACH_PLACE', 0.0, 0.35, 0.35),
+            ('PLACE', 0.0, 0.35, 0.15),
+            ('RETREAT', 0.0, 0.35, 0.40),
         ]
         self.idx = 0
         self.timer = self.create_timer(3.0, self.step_task)
 
     def step_task(self):
-        label, x, y, z = self.tasks [self.idx]
+        label, x, y, z = self.tasks[self.idx]
 
         pose = PoseStamped()
         pose.header.frame_id = 'base_link'
@@ -37,7 +37,7 @@ class PickPlaceClientNode(Node):
         state.data = label
         self.state_pub.publish(state)
 
-        self.get_logger().info(f'Task [{self.idx + 1}/{len(self.tasks)}] {label}: ({x}, {y}, {z}')
+        self.get_logger().info(f'Task [{self.idx + 1}/{len(self.tasks)}] {label}: ({x}, {y}, {z})')
         self.idx = (self.idx + 1) % len(self.tasks)
 
 

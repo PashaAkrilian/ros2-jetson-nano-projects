@@ -1,6 +1,9 @@
 import time
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from geometry_msgs.msg import PoseStamped, Twist
+from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
 
 
@@ -16,19 +19,7 @@ class ReadinessCheckerNode(Node):
         self.last_seen = {t: None for t in topics}
         self.counts = {t: 0 for t in topics}
 
-        for t in topics:
-            self.create_subscription(
-                String if t.startswith('/arm/task') else rclpy.serialization.cdr_deserializer.__class__,
-                t,
-                lambda _msg, topic=t: self._on_msg(topic),
-                10,
-            ) if False else None
-
-        # Gunakan generic-safe subscription via raw callback untuk Foxy
-        from rclpy.qos import qos_profile_sensor_data
-        from sensor_msgs.msg import LaserScan
-        from geometry_msgs.msg import Twist, PoseStamped
-
+        # Mapping tipe pesan eksplisit agar kompatibel dengan ROS 2 Foxy (tanpa generic_subscription)
         type_map = {
             '/scan': LaserScan,
             '/cmd_vel': Twist,

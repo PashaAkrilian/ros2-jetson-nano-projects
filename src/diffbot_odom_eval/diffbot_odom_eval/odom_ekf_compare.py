@@ -1,7 +1,8 @@
-import math 
-import rclpy 
-from rclpy.node import Node 
-from nav_msgs.msg import Odometry 
+import math
+import rclpy
+from rclpy.node import Node
+from nav_msgs.msg import Odometry
+
 
 class OdomEkfCompare(Node):
     def __init__(self):
@@ -9,7 +10,7 @@ class OdomEkfCompare(Node):
         self.raw_odom = None
         self.ekf_odom = None
         self.create_subscription(Odometry, '/odom', self.cb_raw, 10)
-        self.create_subscription(odometry, 'odometry/filtered', self.cb_ekf, 10)
+        self.create_subscription(Odometry, '/odometry/filtered', self.cb_ekf, 10)
         self.create_timer(1.0, self.report)
 
     def cb_raw(self, msg: Odometry):
@@ -25,8 +26,9 @@ class OdomEkfCompare(Node):
         dy = self.ekf_odom.y - self.raw_odom.y
         dist = math.hypot(dx, dy)
         self.get_logger().info(
-                f'raw=({self.raw_odom.x:.2f},{self.raw_odom.y:.2f}) '
-                f'ekf=({self.ekf_odomx:.2f},{self.ekf_odom.y:.2f}) diff={dist:.3f}m'
+            f'raw=({self.raw_odom.x:.2f},{self.raw_odom.y:.2f}) '
+            f'ekf=({self.ekf_odom.x:.2f},{self.ekf_odom.y:.2f}) diff={dist:.3f}m'
+        )
 
 
 def main(args=None):

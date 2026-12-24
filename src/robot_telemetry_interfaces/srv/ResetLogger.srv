@@ -1,4 +1,4 @@
 bool clear_csv
 ---
-bool succes
+bool success
 string message

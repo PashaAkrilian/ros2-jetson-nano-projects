@@ -1,8 +1,10 @@
+import math
 import rclpy
 from rclpy.action import ActionClient
-from rclpy.node import Node 
+from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped
 from nav2_msgs.action import NavigateToPose
+
 
 class PatrolClientNode(Node):
     def __init__(self):
@@ -17,7 +19,6 @@ class PatrolClientNode(Node):
         self.idx = 0
         self._active = False
         self.timer = self.create_timer(2.0, self._send_next_goal)
-        self._active = False
 
     def _make_pose(self, x, y, yaw):
         pose = PoseStamped()
@@ -25,16 +26,22 @@ class PatrolClientNode(Node):
         pose.header.stamp = self.get_clock().now().to_msg()
         pose.pose.position.x = float(x)
         pose.pose.position.y = float(y)
-        pose.pose.orientation.z = 0.0
-        pose.pose.orientation.w = 1.0
+        pose.pose.orientation.z = math.sin(yaw / 2.0)
+        pose.pose.orientation.w = math.cos(yaw / 2.0)
         return pose
 
     def _send_next_goal(self):
+        if self._active:
+            return
+        if not self._client.server_is_ready():
+            self.get_logger().info('Menunggu Nav2 action server /navigate_to_pose...')
+            return
+
         x, y, yaw = self.waypoints[self.idx]
         goal = NavigateToPose.Goal()
         goal.pose = self._make_pose(x, y, yaw)
         self._active = True
-        self.get_logger().info(f'Kirim waypoint #{self.idx + 1}: ({x}, {y})')
+        self.get_logger().info(f'Kirim waypoint #{self.idx + 1}: ({x}, {y}, yaw={yaw:.2f})')
 
         future = self._client.send_goal_async(goal)
         future.add_done_callback(self._goal_response_cb)
@@ -44,7 +51,7 @@ class PatrolClientNode(Node):
         if not goal_handle.accepted:
             self.get_logger().warn('Goal ditolak Nav2')
             self._active = False
-            return 
+            return
         result_future = goal_handle.get_result_async()
         result_future.add_done_callback(self._result_cb)
 
@@ -62,5 +69,6 @@ def main(args=None):
     except KeyboardInterrupt:
         pass
     finally:
+        node._client.destroy()
         node.destroy_node()
         rclpy.shutdown()

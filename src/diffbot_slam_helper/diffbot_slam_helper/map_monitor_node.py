@@ -1,4 +1,4 @@
-import rclpy 
+import rclpy
 from rclpy.node import Node
 from nav_msgs.msg import OccupancyGrid
 
@@ -17,7 +17,7 @@ class MapMonitorNode(Node):
             self.last_shape = (w, h)
             known = sum(1 for v in msg.data if v >= 0)
             self.get_logger().info(
-                    f'Map update: {w}x{h} @ {res:.3f}m/px | known cells: {know}/{len(msg.data)}'
+                f'Map update: {w}x{h} @ {res:.3f}m/px | known cells: {known}/{len(msg.data)}'
             )
 
 
